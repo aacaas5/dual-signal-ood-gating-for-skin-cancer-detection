@@ -1,0 +1,21 @@
+# Requirements for Skin Cancer OOD Detection Flask App
+
+# Web Framework
+flask>=2.3.0
+werkzeug>=2.3.0
+
+# Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Transformers (for ViT)
+transformers>=4.30.0
+
+# Image Processing
+Pillow>=9.5.0
+
+# Numerical
+numpy>=1.24.0
+
+# Optional: For GPU support, install separately:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
