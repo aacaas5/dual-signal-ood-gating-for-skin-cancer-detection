@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - Skin Cancer OOD Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-microscope me-2"></i>Skin Cancer OOD Detection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about"><i class="fas fa-info-circle me-1"></i>About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row">
+            <!-- Left Column: Image -->
+            <div class="col-lg-5 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-image me-2"></i>Uploaded Image</h5>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <img src="{{ result.image_url }}" alt="Uploaded Image" class="img-fluid rounded shadow" style="max-height: 400px;">
+                        <p class="text-muted mt-3 small">
+                            <i class="fas fa-clock me-1"></i>Analyzed at: {{ result.timestamp }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="col-lg-7 mb-4">
+                <!-- OOD Status Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header {% if result.is_in_distribution %}bg-success{% else %}bg-danger{% endif %} text-white">
+                        <h5 class="mb-0">
+                            {% if result.is_in_distribution %}
+                            <i class="fas fa-check-circle me-2"></i>Valid Skin Lesion Image
+                            {% else %}
+                            <i class="fas fa-exclamation-triangle me-2"></i>Out-of-Distribution Detected
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert {% if result.is_in_distribution %}alert-success{% else %}alert-danger{% endif %} mb-0">
+                            <strong>{{ result.decision }}</strong>
+                            {% if not result.is_in_distribution %}
+                            <p class="mb-0 mt-2 small">
+                                The uploaded image does not appear to be a valid skin lesion. 
+                                Please upload a dermoscopic image of a skin lesion for accurate analysis.
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if result.is_in_distribution %}
+                <!-- Classification Result -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-diagnosis me-2"></i>Classification Result</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3 class="text-primary fw-bold text-capitalize">{{ result.predicted_class }}</h3>
+                            <div class="progress" style="height: 30px;">
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     style="width: {{ (result.confidence * 100)|round(1) }}%">
+                                    {{ (result.confidence * 100)|round(1) }}% Confidence
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- All Class Probabilities -->
+                        <h6 class="fw-bold mt-4"><i class="fas fa-chart-bar me-2"></i>Class Probabilities:</h6>
+                        {% for class_name, prob in result.probabilities.items() %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-capitalize">{{ class_name }}</span>
+                                <span class="fw-bold">{{ (prob * 100)|round(2) }}%</span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar 
+                                    {% if class_name == result.predicted_class %}bg-primary{% else %}bg-secondary{% endif %}" 
+                                     role="progressbar" style="width: {{ (prob * 100)|round(1) }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- OOD Scores Card -->
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>OOD Detection Scores</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- ViT Score -->
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-{% if result.ood_scores.vit_pass %}success{% else %}danger{% endif %}">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-eye me-1"></i>ViT Distance
+                                        </h6>
+                                        <h4 class="{% if result.ood_scores.vit_pass %}text-success{% else %}text-danger{% endif %}">
+                                            {{ result.ood_scores.vit_distance|round(2) }}
+                                        </h4>
+                                        <small class="text-muted">
+                                            Threshold: {{ result.ood_scores.vit_threshold|round(2) }}
+                                        </small>
+                                        <br>
+                                        <span class="badge {% if result.ood_scores.vit_pass %}bg-success{% else %}bg-danger{% endif %} mt-2">
+                                            {% if result.ood_scores.vit_pass %}PASS{% else %}FAIL{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Energy Score -->
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-{% if result.ood_scores.energy_pass %}success{% else %}danger{% endif %}">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-bolt me-1"></i>Energy + ReAct
+                                        </h6>
+                                        <h4 class="{% if result.ood_scores.energy_pass %}text-success{% else %}text-danger{% endif %}">
+                                            {{ result.ood_scores.energy_score|round(4) }}
+                                        </h4>
+                                        <small class="text-muted">
+                                            Threshold: {{ result.ood_scores.energy_threshold|round(4) }}
+                                        </small>
+                                        <br>
+                                        <span class="badge {% if result.ood_scores.energy_pass %}bg-success{% else %}bg-danger{% endif %} mt-2">
+                                            {% if result.ood_scores.energy_pass %}PASS{% else %}FAIL{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Combined Gate:</strong> Both ViT distance AND Energy score must pass for the image to be considered In-Distribution.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="/" class="btn btn-primary btn-lg">
+                    <i class="fas fa-upload me-2"></i>Analyze Another Image
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="container mt-5">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Medical Disclaimer:</strong> This AI system is for educational and research purposes only. 
+            It should NOT be used as a substitute for professional medical advice, diagnosis, or treatment. 
+            Always seek the advice of a qualified healthcare provider with any questions regarding a medical condition.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">Skin Cancer OOD Detection System | ViT + Energy with ReAct</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

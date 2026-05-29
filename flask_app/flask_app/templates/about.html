@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Skin Cancer OOD Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-microscope me-2"></i>Skin Cancer OOD Detection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/about"><i class="fas fa-info-circle me-1"></i>About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- About Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0"><i class="fas fa-info-circle me-2"></i>About This System</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead">
+                            This is an AI-powered skin cancer detection system with Out-of-Distribution (OOD) detection capabilities.
+                        </p>
+                        <p>
+                            The system can classify skin lesions into three categories:
+                        </p>
+                        <ul>
+                            <li><strong>Basal Cell Carcinoma (BCC)</strong> - Most common type of skin cancer</li>
+                            <li><strong>Melanoma</strong> - Most dangerous form of skin cancer</li>
+                            <li><strong>Squamous Cell Carcinoma (SCC)</strong> - Second most common skin cancer</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- How It Works -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="fas fa-cogs me-2"></i>How It Works</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-brain text-primary me-2"></i>Classification</h5>
+                                        <p class="mb-0">
+                                            <strong>ResNet50</strong> pre-trained on ImageNet, fine-tuned on skin cancer images.
+                                            Outputs probability distribution over 3 skin cancer classes.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-success">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-shield-alt text-success me-2"></i>OOD Detection</h5>
+                                        <p class="mb-0">
+                                            Combined <strong>ViT + Energy with ReAct</strong> gate to detect if input image is a valid skin lesion or out-of-distribution.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OOD Methods -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0"><i class="fas fa-shield-virus me-2"></i>OOD Detection Methods</h4>
+                    </div>
+                    <div class="card-body">
+                        <h5><i class="fas fa-eye me-2"></i>1. ViT Distance</h5>
+                        <p>
+                            Uses Vision Transformer (ViT) to extract deep embeddings from images.
+                            Computes the Euclidean distance from the centroid of training data embeddings.
+                            Images far from the centroid are flagged as OOD.
+                        </p>
+
+                        <h5><i class="fas fa-bolt me-2"></i>2. Energy Score with ReAct</h5>
+                        <p>
+                            <strong>Energy Score:</strong> Computed as -logsumexp(logits). Lower energy indicates in-distribution.
+                        </p>
+                        <p>
+                            <strong>ReAct (Rectified Activations):</strong> Clips high activations to reduce overconfidence on OOD samples.
+                            This improves the separation between ID and OOD energy distributions.
+                        </p>
+
+                        <h5><i class="fas fa-layer-group me-2"></i>3. Combined Gate</h5>
+                        <p>
+                            Both ViT distance AND Energy score must pass their respective thresholds for an image to be considered In-Distribution.
+                            This dual-gate approach provides robust OOD detection.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Technology Stack -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="mb-0"><i class="fas fa-code me-2"></i>Technology Stack</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fab fa-python fa-2x text-primary"></i>
+                                <p class="small mb-0">Python</p>
+                            </div>
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fas fa-fire fa-2x text-danger"></i>
+                                <p class="small mb-0">PyTorch</p>
+                            </div>
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fas fa-flask fa-2x text-success"></i>
+                                <p class="small mb-0">Flask</p>
+                            </div>
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fas fa-robot fa-2x text-warning"></i>
+                                <p class="small mb-0">HuggingFace</p>
+                            </div>
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fab fa-bootstrap fa-2x text-purple"></i>
+                                <p class="small mb-0">Bootstrap</p>
+                            </div>
+                            <div class="col-4 col-md-2 mb-3">
+                                <i class="fas fa-network-wired fa-2x text-info"></i>
+                                <p class="small mb-0">ResNet50</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center">
+                    <a href="/" class="btn btn-primary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">Skin Cancer OOD Detection System | ViT + Energy with ReAct</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
