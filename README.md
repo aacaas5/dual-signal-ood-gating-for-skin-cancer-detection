@@ -97,8 +97,8 @@ The low combined-score AUROC and the normalization direction deserve further inv
 
 Two PDFs are included for different audiences:
 
-- **[Research thesis/report - 143 pages](<VLM – Gated Open Set Control for CNN.pdf>)**: academic motivation, literature review, methodology, requirements, design, implementation, testing, results, and conclusions.
-- **[Code-verified project documentation](docs/PROJECT_DOCUMENTATION.pdf)**: concise engineering documentation based on the repository implementation and audit.
+- **[View the complete research thesis/report - 143 pages](https://github.com/aacaas5/dual-signal-ood-gating-for-skin-cancer-detection/blob/main/VLM%20%E2%80%93%20Gated%20Open%20Set%20Control%20for%20CNN.pdf)**: opens the full PDF directly from GitHub and covers the academic motivation, literature review, methodology, requirements, design, implementation, testing, results, and conclusions.
+- **[View the code-verified project documentation PDF](https://github.com/aacaas5/dual-signal-ood-gating-for-skin-cancer-detection/blob/main/docs/PROJECT_DOCUMENTATION.pdf)**: opens the concise engineering documentation based on the repository implementation and audit.
 
 ### Guide to the research report
 
